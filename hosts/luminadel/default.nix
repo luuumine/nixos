@@ -134,17 +134,17 @@ in
         parallelSessions = 2;
         gpuLayers = "all";
         cpuMoeLayers = 25;
-        overrideTensor = ''per_layer_token_embd=CPU,blk\.25\.ffn_(up|down)_exps\.weight=CPU'';
+        overrideTensor = "per_layer_token_embd=CPU,blk.25.ffn_(up|down)_exps.weight=CPU";
         extraSettings = {
           jinja = true;
           load-mode = "mmap";
           lazy-mode = "on";
           cache-ram = 2048;
-          fa = "on";
+          flash-attn = "on";
           cache-type-k = "q4_0";
           cache-type-v = "q4_0";
-          b = 2048;
-          ub = 1024;
+          batch-size = 2048;
+          ubatch-size = 1024;
           temp = 1.0;
           top-p = 0.95;
           top-k = 20;

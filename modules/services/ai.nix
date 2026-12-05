@@ -76,7 +76,7 @@ in
     overrideTensor = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
-      description = "tensor offload overrides (-ot)";
+      description = "tensor offload overrides (--override-tensor)";
     };
 
     extraSettings = lib.mkOption {
@@ -113,7 +113,7 @@ in
         n-cpu-moe = cfg.cpuMoeLayers;
       }
       // lib.optionalAttrs (cfg.overrideTensor != null) {
-        ot = cfg.overrideTensor;
+        override-tensor = cfg.overrideTensor;
       }
       // cfg.extraSettings;
     };
