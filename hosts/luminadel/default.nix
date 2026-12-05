@@ -128,31 +128,10 @@ in
       ai = {
         enable = true;
         gpu = gpus.rtx3060;
-        model = "/models/unsloth/Qwen4-35B-A3B/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf";
-        mmproj = "/models/unsloth/Qwen4-35B-A3B/mmproj-F16.gguf";
+        model = "/models/bartowski/Gemma-4-12B-it/gemma-4-12B-it-Q4_K_M.gguf";
         contextSize = 131072;
         parallelSessions = 2;
         gpuLayers = "all";
-        cpuMoeLayers = 25;
-        overrideTensor = "per_layer_token_embd=CPU,blk.25.ffn_(up|down)_exps.weight=CPU";
-        extraSettings = {
-          jinja = true;
-          load-mode = "mmap";
-          lazy-mode = "on";
-          cache-ram = 2048;
-          flash-attn = "on";
-          cache-type-k = "q4_0";
-          cache-type-v = "q4_0";
-          batch-size = 2048;
-          ubatch-size = 1024;
-          temp = 1.0;
-          top-p = 0.95;
-          top-k = 20;
-          min-p = 0.0;
-          presence-penalty = 0.0;
-          repeat-penalty = 1.0;
-          reasoning = "on";
-        };
       };
 
       killer-game = {
