@@ -22,7 +22,7 @@ in
 
     webuiPort = lib.mkOption {
       type = lib.types.port;
-      default = 8080;
+      default = 1338;
       description = "port for open-webui";
     };
 
