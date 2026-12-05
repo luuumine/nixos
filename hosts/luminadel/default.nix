@@ -136,6 +136,7 @@ in
         cpuMoeLayers = 25;
         overrideTensor = ''per_layer_token_embd=CPU,blk\.25\.ffn_(up|down)_exps\.weight=CPU'';
         extraSettings = {
+          jinja = true;
           load-mode = "mmap";
           lazy-mode = "on";
           cache-ram = 2048;
@@ -152,7 +153,6 @@ in
           repeat-penalty = 1.0;
           reasoning = "on";
         };
-        extraFlags = [ "--jinja" ];
       };
 
       killer-game = {

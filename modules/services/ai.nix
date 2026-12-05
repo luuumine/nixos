@@ -82,13 +82,7 @@ in
     extraSettings = lib.mkOption {
       type = lib.types.attrsOf lib.types.anything;
       default = { };
-      description = "additional key-value flags passed to services.llama-cpp.settings";
-    };
-
-    extraFlags = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      description = "additional raw CLI flags for llama-server";
+      description = "additional flags passed to services.llama-cpp.settings (use `true` for bare flags)";
     };
   };
 
@@ -104,20 +98,16 @@ in
         else
           pkgs.llama-cpp;
 
-      extraFlags =
-        cfg.extraFlags
-        ++ lib.optionals (cfg.mmproj != null) [
-          "--mmproj"
-          (toString cfg.mmproj)
-          "--no-mmproj-offload"
-        ];
-
       settings = {
         host = "127.0.0.1";
         inherit (cfg) port model;
         ctx-size = cfg.contextSize;
         parallel = cfg.parallelSessions;
         n-gpu-layers = cfg.gpuLayers;
+      }
+      // lib.optionalAttrs (cfg.mmproj != null) {
+        inherit (cfg) mmproj;
+        no-mmproj-offload = true;
       }
       // lib.optionalAttrs (cfg.cpuMoeLayers != null) {
         n-cpu-moe = cfg.cpuMoeLayers;
