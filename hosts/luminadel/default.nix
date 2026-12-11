@@ -128,10 +128,14 @@ in
       ai = {
         enable = true;
         gpu = gpus.rtx3060;
-        model = "/models/bartowski/gemma-4-12B-it-Q4_K_M.gguf";
+        model = "/models/bartowski/Gemma-4-12B-it/gemma-4-12B-it-Q4_K_M.gguf";
+        mmproj = "/models/bartowski/Gemma-4-12B-it/mmproj-gemma-4-12B-it-f16.gguf";
         contextSize = 131072;
         parallelSessions = 2;
         gpuLayers = "all";
+        extraSettings = {
+          jinja = true;
+        };
       };
 
       killer-game = {
