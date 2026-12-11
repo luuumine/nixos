@@ -40,9 +40,9 @@ in
           # latest from https://github.com/caddy-dns/cloudflare/tags
           "github.com/caddy-dns/cloudflare@v0.2.4"
           # nix run nixpkgs\#go -- list -m github.com/tailscale/caddy-tailscale@main
-          "github.com/tailscale/caddy-tailscale@v0.0.0-20260826180304-de41b249af4f"
+          "github.com/tailscale/caddy-tailscale@v0.0.0-20261209051128-6aee672bb174"
         ];
-        hash = "sha256-Wi8ZqTvfF7wHlQIAtbf8idQablS5TDEvtpjOc+s8LMw=";
+        hash = "sha256-CkqPsxyzafrzRPXmR8XCUYxo/I6uTIUpeg6lw8Vh4vo=";
       };
 
       globalConfig = ''

@@ -12,7 +12,7 @@
 }:
 let
   pname = "api-lumine";
-  version = "1.3.1";
+  version = "1.3.2";
 
   src = lib.fileset.toSource {
     root = ./.;
@@ -28,7 +28,7 @@ in
 rustPlatform.buildRustPackage {
   inherit pname version src;
 
-  cargoHash = "sha256-lTpiNA6gOUMLlyIxOuAR0n48zz8K87QZgisnEYCXq+o=";
+  cargoHash = "sha256-s9jbWwrcXN+Xdelm8j51zmaQJiRYl5d4GHNuxmr95aI=";
 
   nativeBuildInputs = [
     cargo
