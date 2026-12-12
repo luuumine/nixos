@@ -1,20 +1,22 @@
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
+use time::OffsetDateTime;
+use utoipa::{IntoParams, ToSchema};
 
-#[derive(Debug, Serialize, Deserialize, FromRow, PartialEq)]
+#[derive(Debug, PartialEq, Serialize, Deserialize, FromRow, ToSchema)]
 pub struct Note {
     pub id: i64,
     pub content: String,
-    pub created_at: DateTime<Utc>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct CreateNoteRequest {
     pub content: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
 pub struct GetNotesParams {
     pub limit: Option<i64>,
 }

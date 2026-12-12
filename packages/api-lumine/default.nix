@@ -5,11 +5,14 @@
   rustc,
   rust-analyzer,
   rustfmt,
+  pkg-config,
+  aws-lc,
   cacert,
+  sqlite,
 }:
 let
   pname = "api-lumine";
-  version = "1.2.0";
+  version = "1.3.2";
 
   src = lib.fileset.toSource {
     root = ./.;
@@ -25,17 +28,29 @@ in
 rustPlatform.buildRustPackage {
   inherit pname version src;
 
-  cargoHash = "sha256-qJKP9qg7VE6nd5DPiSQrb0q5Zf0ThzB5MzvmkQxDizI=";
+  cargoHash = "sha256-s9jbWwrcXN+Xdelm8j51zmaQJiRYl5d4GHNuxmr95aI=";
 
   nativeBuildInputs = [
     cargo
     rustc
     rust-analyzer
     rustfmt
+    pkg-config
     cacert
   ];
 
+  buildInputs = [
+    aws-lc
+    sqlite
+  ];
+
   SSL_CERT_FILE = "${cacert}/etc/ssl/certs/ca-bundle.crt";
+
+  API_VERSION = version;
+
+  shellHook = ''
+    export API_VERSION="${version}-dev"
+  '';
 
   meta = {
     mainProgram = pname;

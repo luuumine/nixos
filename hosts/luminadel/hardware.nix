@@ -43,4 +43,5 @@
     };
   };
 
+  powerManagement.scsiLinkPolicy = "max_performance";
 }
