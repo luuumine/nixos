@@ -42,7 +42,7 @@ in
 
     services.headscale = {
       enable = true;
-      address = "127.0.0.1";
+      address = "0.0.0.0";
       inherit (cfg) port;
       settings = {
         unix_socket_permission = "0770";
@@ -60,7 +60,7 @@ in
       enable = true;
       settings = {
         server = {
-          host = "127.0.0.1";
+          host = "0.0.0.0";
           port = cfg.headplane.port;
           cookie_secret_path = config.age.secrets.headplane_cookie.path;
           cookie_secure = false; # allow serving over http
@@ -71,18 +71,6 @@ in
         };
       };
 
-    };
-
-    services.caddy.virtualHosts = {
-      ${loginServer}.extraConfig = ''
-        reverse_proxy 127.0.0.1:${toString cfg.port}
-      '';
-      "http://plane.${vpnDomain}, http://plane" = lib.mkIf cfg.headplane.enable {
-        extraConfig = ''
-          bind tailscale/plane
-          reverse_proxy 127.0.0.1:${toString cfg.headplane.port}
-        '';
-      };
     };
   };
 }

@@ -2,6 +2,8 @@
   config,
   lib,
   pkgs,
+  loginServer,
+  vpnDomain,
   secretsPath,
   ...
 }:
@@ -59,9 +61,22 @@ in
       after =
         lib.optional tsCfg.enable "tailscaled.service" ++ lib.optional hsCfg.enable "headscale.service";
 
-      environment = lib.mkIf hsCfg.enable {
-        TS_BASE_URL = "http://127.0.0.1:${toString hsCfg.port}";
+      environment = {
+        TS_BASE_URL = "https://headscale.luuumine.com";
       };
     };
+
+    services.caddy.virtualHosts = {
+      ${loginServer}.extraConfig = ''
+        reverse_proxy 100.64.0.23:8080
+      '';
+      # "http://plane.${vpnDomain}, http://plane" = {
+      #   extraConfig = ''
+      #     bind tailscale/plane
+      #     reverse_proxy 100.64.0.23:8081
+      #   '';
+      # };
+    };
+
   };
 }

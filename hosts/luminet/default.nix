@@ -49,6 +49,14 @@
         };
         servers = [ "1.1.1.1" ];
       };
+      headscale = {
+        enable = true;
+        port = 8080;
+        headplane = {
+          enable = true;
+          port = 8081;
+        };
+      };
       ssh.enable = true;
       tailscale.enable = true;
     };

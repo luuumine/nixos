@@ -44,14 +44,6 @@ in
     network = {
       ssh.enable = true;
       caddy.enable = true;
-      headscale = {
-        enable = true;
-        port = 8080;
-        headplane = {
-          enable = true;
-          port = 8081;
-        };
-      };
       tailscale = {
         enable = true;
         exitNode = true;
