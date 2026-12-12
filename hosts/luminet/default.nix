@@ -47,7 +47,10 @@
           dhcpStart = "10.67.0.100";
           dhcpEnd = "10.67.0.200";
         };
-        servers = [ "1.1.1.1" ];
+        servers = [
+          "1.1.1.1"
+          "/vpn.luuumine.com/100.100.100.100"
+        ];
       };
       headscale = {
         enable = true;
