@@ -17,6 +17,7 @@ let
       "wealthfolio-key.age"
     ];
     luminet = [
+      "caddy.age"
       "headplane_cookie.age"
     ];
   };
