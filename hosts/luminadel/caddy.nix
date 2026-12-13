@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ lib, ... }:
 
 let
   fleet = import ../fleet.nix { inherit lib; };
@@ -11,7 +6,7 @@ let
   services = host.services;
   port = toString host.proxyPort;
   proxyServices = lib.filterAttrs (
-    _: service: service.port != null && !services.proxyHandled
+    _: service: service.port != null && !service.proxyHandled
   ) services;
   privateServices = lib.filterAttrs (_: service: !service.public && service.port != null) services;
   privatePorts = map (service: service.port) (lib.attrValues privateServices);
