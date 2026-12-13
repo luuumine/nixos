@@ -52,9 +52,10 @@ in
               port = 5000;
               public = true;
             };
-            delhommais = {
+            delhommais-com = {
               domain = "delhommais.com";
               public = true;
+              proxyHandled = true;
             };
             flaresolverr = {
               domain = "flaresolverr.vpn.luuumine.com";
@@ -69,6 +70,7 @@ in
               domain = "gym.luuumine.com";
               port = 3030;
               public = true;
+              proxyHandled = true;
             };
             jellyfin = {
               domain = "jellyfin.vpn.luuumine.com";
@@ -79,14 +81,16 @@ in
               port = 4321;
               public = true;
             };
-            luuumine = {
+            luuumine-com = {
               domain = "luuumine.com";
               public = true;
+              proxyHandled = true;
             };
             photos = {
               domain = "photos.delhommais.com";
               port = 2283;
               public = true;
+              proxyHandled = true;
             };
             prowlarr = {
               domain = "prowlarr.vpn.luuumine.com";

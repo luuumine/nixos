@@ -14,6 +14,11 @@ let
         default = false;
         description = "whether the web service is accessible without tailscale";
       };
+      proxyHandled = mkOption {
+        type = types.bool;
+        default = false;
+        description = "whether the service module configured the backend caddy route itself";
+      };
       port = mkOption {
         type = types.nullOr types.port;
         default = null;

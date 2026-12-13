@@ -92,8 +92,14 @@ in
         };
       };
 
-      delhommais-com.enable = true;
-      luuumine-com.enable = true;
+      delhommais-com = {
+        enable = true;
+        inherit (services.delhommais-com) domain;
+      };
+      luuumine-com = {
+        enable = true;
+        inherit (services.luuumine-com) domain;
+      };
 
       minecraft = {
         enable = true;
@@ -133,7 +139,7 @@ in
       };
       immich = {
         enable = true;
-        inherit (services.photos) port;
+        inherit (services.photos) domain port;
         gpu = gpus.intel-igpu;
       };
       git = {
