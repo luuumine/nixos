@@ -39,8 +39,9 @@ in
           };
           services = {
             ai = {
-              domain = "ai.vpn.luuumine.com";
+              domain = "ai.luuumine.com";
               port = 1338;
+              public = true;
             };
             api = {
               domain = "api.luuumine.com";
