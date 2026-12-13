@@ -21,15 +21,15 @@ in
           macAddress = "d4:0d:ab:9c:e7:79";
         };
         luminix = {
-          address = "10.67.0.172";
+          address = "10.67.0.30";
           macAddress = "10:ff:e0:e3:d2:d1";
         };
         pixel9a = {
-          address = "10.67.0.160";
-          macAddress = "f6:c8:d2:65:d5:c3";
+          address = "10.67.0.31";
+          macAddress = "04:c8:b0:e2:12:17";
         };
         luminadel = {
-          address = "10.67.0.129";
+          address = "10.67.0.20";
           macAddress = "34:5a:60:5e:2a:2f";
           proxyPort = 8090;
           tcpForwards = {
