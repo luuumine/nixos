@@ -98,7 +98,7 @@ in
         ''}
       '';
       virtualHosts = lib.mapAttrs' (name: node: {
-        name = "http://${node.domain}, http://${name}";
+        name = "http://${node.domain}";
         value.extraConfig = ''
           bind tailscale/${name}
           reverse_proxy ${node.upstream}
