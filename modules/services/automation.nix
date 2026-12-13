@@ -7,11 +7,42 @@
 let
   cfg = config.lumine.services.automation;
   userName = config.lumine.user.name;
-  caddyCfg = config.lumine.network.caddy;
 in
 {
   options.lumine.services.automation = {
     enable = lib.mkEnableOption "media automation";
+    ports = {
+      sonarr = lib.mkOption {
+        type = lib.types.port;
+        default = 8989;
+        description = "sonarr web interface port";
+      };
+      radarr = lib.mkOption {
+        type = lib.types.port;
+        default = 7878;
+        description = "radarr web interface port";
+      };
+      prowlarr = lib.mkOption {
+        type = lib.types.port;
+        default = 9696;
+        description = "prowlarr web interface port";
+      };
+      flaresolverr = lib.mkOption {
+        type = lib.types.port;
+        default = 8191;
+        description = "flaresolverr api port";
+      };
+      requests = lib.mkOption {
+        type = lib.types.port;
+        default = 5055;
+        description = "seerr web interface port";
+      };
+      torrent = lib.mkOption {
+        type = lib.types.port;
+        default = 8888;
+        description = "qbittorrent web interface port";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -24,56 +55,38 @@ in
       enable = true;
       user = "media";
       group = "media";
+      settings.server.port = cfg.ports.sonarr;
     };
     services.radarr = {
       enable = true;
       user = "media";
       group = "media";
+      settings.server.port = cfg.ports.radarr;
     };
-    services.prowlarr.enable = true;
-    services.flaresolverr.enable = true;
+    services.prowlarr = {
+      enable = true;
+      settings.server.port = cfg.ports.prowlarr;
+    };
+    services.flaresolverr = {
+      enable = true;
+      port = cfg.ports.flaresolverr;
+    };
 
-    services.seerr.enable = true;
+    services.seerr = {
+      enable = true;
+      port = cfg.ports.requests;
+    };
 
     services.qbittorrent = {
       enable = true;
       user = "media";
       group = "media";
-      webuiPort = 8888;
+      webuiPort = cfg.ports.torrent;
     };
 
     users.groups.media.members = [
       userName
       "media"
     ];
-
-    services.caddy = lib.mkIf caddyCfg.enable {
-      virtualHosts = {
-        "http://requests.vpn.luuumine.com, http://requests".extraConfig = ''
-          bind tailscale/requests
-          reverse_proxy 127.0.0.1:5055
-        '';
-        "http://sonarr.vpn.luuumine.com, http://sonarr".extraConfig = ''
-          bind tailscale/sonarr
-          reverse_proxy 127.0.0.1:8989
-        '';
-        "http://radarr.vpn.luuumine.com, http://radarr".extraConfig = ''
-          bind tailscale/radarr
-          reverse_proxy 127.0.0.1:7878
-        '';
-        "http://prowlarr.vpn.luuumine.com, http://prowlarr".extraConfig = ''
-          bind tailscale/prowlarr
-          reverse_proxy 127.0.0.1:9696
-        '';
-        "http://flaresolverr.vpn.luuumine.com, http://flaresolverr".extraConfig = ''
-          bind tailscale/flaresolverr
-          reverse_proxy 127.0.0.1:8191
-        '';
-        "http://torrent.vpn.luuumine.com, http://torrent".extraConfig = ''
-          bind tailscale/torrent
-          reverse_proxy 127.0.0.1:8888
-        '';
-      };
-    };
   };
 }

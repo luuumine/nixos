@@ -9,7 +9,6 @@
 let
   cfg = config.lumine.services.git;
   hostname = config.lumine.system.hostname;
-  caddyCfg = config.lumine.network.caddy;
 
   instance_key = {
     folder = "forgejo-ssh";
@@ -77,6 +76,7 @@ in
       settings = {
         server = {
           DOMAIN = cfg.domain;
+          SSH_DOMAIN = cfg.domain;
           HTTP_PORT = cfg.port;
           ROOT_URL = "https://${cfg.domain}/";
 
@@ -142,12 +142,6 @@ in
     systemd.services."forgejo-runner-${hostname}" = lib.mkIf cfg.runners {
       after = [ "forgejo.service" ];
       wants = [ "forgejo.service" ];
-    };
-
-    services.caddy = lib.mkIf caddyCfg.enable {
-      virtualHosts."https://${cfg.domain}".extraConfig = ''
-        reverse_proxy 127.0.0.1:${toString cfg.port}
-      '';
     };
   };
 }

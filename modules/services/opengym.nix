@@ -8,6 +8,11 @@
 let
   cfg = config.lumine.services.opengym;
   caddyCfg = config.lumine.network.caddy;
+  site =
+    if caddyCfg.backend.enable then
+      "http://${cfg.domain}:${toString caddyCfg.backend.port}"
+    else
+      "https://${cfg.domain}";
 in
 {
   options.lumine.services.opengym = {
@@ -66,6 +71,12 @@ in
           && !(lib.hasInfix ":" cfg.domain);
         message = "lumine.services.opengym.domain must be a bare hostname without scheme, port, or path.";
       }
+      {
+        assertion =
+          !caddyCfg.enable
+          || (config.services.opengym.basePath == "/" && config.services.opengym.exerciseMediaPackage != null);
+        message = "The openGym Caddy route requires the root path and an exercise media package.";
+      }
     ];
 
     services.opengym = {
@@ -86,12 +97,24 @@ in
       rpId = cfg.domain;
       origin = "https://${cfg.domain}";
 
-      reverseProxy = {
-        inherit (caddyCfg) enable;
-        server = "caddy";
-        host = cfg.domain;
-        port = 443;
-      };
+      trustProxy = caddyCfg.enable;
     };
+
+    services.caddy.virtualHosts.${site}.extraConfig = lib.mkIf caddyCfg.enable ''
+      handle /api/* {
+        reverse_proxy localhost:${toString cfg.port} {
+          header_up X-Forwarded-For {client_ip}
+        }
+      }
+      handle_path /exercise-media/* {
+        root * ${config.services.opengym.exerciseMediaPackage}
+        file_server
+      }
+      handle {
+        root * ${config.services.opengym.package.passthru.frontend}
+        try_files {path} /index.html
+        file_server
+      }
+    '';
   };
 }

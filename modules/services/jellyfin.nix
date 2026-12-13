@@ -6,13 +6,28 @@
 }:
 let
   cfg = config.lumine.services.jellyfin;
-  userName = config.lumine.user.name;
   caddyCfg = config.lumine.network.caddy;
+  userName = config.lumine.user.name;
   types = import ../types { inherit lib; };
+  watchSite =
+    if caddyCfg.backend.enable then
+      "http://${cfg.watchDomain}:${toString caddyCfg.backend.port}"
+    else
+      "https://${cfg.watchDomain}";
 in
 {
   options.lumine.services.jellyfin = {
     enable = lib.mkEnableOption "jellyfin media server";
+    domain = lib.mkOption {
+      type = lib.types.str;
+      default = "jellyfin.vpn.luuumine.com";
+      description = "private domain for the jellyfin server";
+    };
+    watchDomain = lib.mkOption {
+      type = lib.types.str;
+      default = "watch.luuumine.com";
+      description = "public domain redirecting to jellyfin";
+    };
     gpu = lib.mkOption {
       type = lib.types.nullOr types.gpu;
       default = null;
@@ -85,16 +100,8 @@ in
       "d /media 0775 media media - -"
     ];
 
-    services.caddy = lib.mkIf caddyCfg.enable {
-      virtualHosts."https://watch.luuumine.com".extraConfig = ''
-        redir http://jellyfin.vpn.luuumine.com{uri}
-      '';
-      virtualHosts."http://jellyfin.vpn.luuumine.com, http://jellyfin" = {
-        extraConfig = ''
-          bind tailscale/jellyfin
-          reverse_proxy 127.0.0.1:8096
-        '';
-      };
-    };
+    services.caddy.virtualHosts.${watchSite}.extraConfig = lib.mkIf caddyCfg.enable ''
+      redir http://${cfg.domain}{uri}
+    '';
   };
 }

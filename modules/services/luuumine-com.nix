@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 let
@@ -20,20 +19,5 @@ in
         message = "caddy must be enabled to host luuumine.com";
       }
     ];
-
-    services.caddy.virtualHosts."luuumine.com, www.luuumine.com".extraConfig = ''
-      root * ${pkgs.lumine.luuumine-com}
-      try_files {path} {path}/ {path}.html
-      file_server
-
-      handle_errors 404 {
-        rewrite * /404.html
-        file_server
-      }
-
-      handle_errors {
-        respond "{err.status_code} {err.status_text}"
-      }
-    '';
   };
 }

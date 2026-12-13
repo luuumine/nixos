@@ -8,7 +8,6 @@
 let
   cfg = config.lumine.services.immich;
   userName = config.lumine.user.name;
-  caddyCfg = config.lumine.network.caddy;
   types = import ../types { inherit lib; };
 in
 {
@@ -22,7 +21,7 @@ in
     gpu = lib.mkOption {
       type = lib.types.nullOr types.gpu;
       default = null;
-      description = "gpu submodule for ML and transcoding";
+      description = "gpu submodule for machine learning and transcoding";
     };
   };
 
@@ -52,15 +51,6 @@ in
 
     systemd.tmpfiles.settings.immich = {
       "/var/lib/immich".e.mode = lib.mkForce "0750";
-    };
-
-    services.caddy = lib.mkIf caddyCfg.enable {
-      virtualHosts."https://photos.delhommais.com".extraConfig = ''
-        request_body {
-          max_size 5000MB
-        }
-        reverse_proxy 127.0.0.1:${toString cfg.port}
-      '';
     };
   };
 }

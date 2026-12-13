@@ -1,7 +1,13 @@
+{ lib, ... }:
+
+let
+  fleet = import ../fleet.nix { inherit lib; };
+in
 {
   imports = [
     ./hardware.nix
     ./disko.nix
+    ./caddy.nix
   ];
 
   lumine = {
@@ -31,6 +37,24 @@
     network = {
       router = {
         enable = true;
+        reservations =
+          lib.mapAttrs
+            (_: host: {
+              inherit (host) address macAddress;
+            })
+            (
+              lib.getAttrs [
+                "luminadel"
+                "luminix"
+                "pixel9a"
+                "wr3000h"
+              ] fleet
+            );
+        forwards = lib.mapAttrs (_: port: {
+          address = fleet.luminadel.address;
+          inherit port;
+        }) fleet.luminadel.tcpForwards;
+
         wan.interface = {
           # I225-V, uses igc
           name = "wan";
@@ -42,7 +66,7 @@
             name = "lan";
             MACAddress = "a0:1e:0b:13:b5:bd";
           };
-          ip = "10.67.0.1";
+          ip = fleet.luminet.address;
           prefixLength = 24;
           dhcpStart = "10.67.0.100";
           dhcpEnd = "10.67.0.200";
@@ -54,11 +78,7 @@
       };
       headscale = {
         enable = true;
-        port = 8080;
-        headplane = {
-          enable = true;
-          port = 8081;
-        };
+        port = fleet.luminet.services.headscale.port;
       };
       ssh.enable = true;
       tailscale.enable = true;

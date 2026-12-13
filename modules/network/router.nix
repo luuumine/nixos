@@ -3,6 +3,12 @@
 let
   cfg = config.lumine.network.router;
   types = import ../types { inherit lib; };
+  forwardType = lib.types.submodule {
+    options = {
+      address = lib.mkOption { type = lib.types.str; };
+      port = lib.mkOption { type = lib.types.port; };
+    };
+  };
 in
 {
   options.lumine.network.router = {
@@ -48,9 +54,36 @@ in
         description = "the last IP address in the dhcp pool";
       };
     };
+    forwards = lib.mkOption {
+      default = { };
+      type = lib.types.attrsOf forwardType;
+      description = "tcp ports forwarded from the wan to lan hosts";
+    };
+    reservations = lib.mkOption {
+      default = { };
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            address = lib.mkOption { type = lib.types.str; };
+            macAddress = lib.mkOption { type = lib.types.str; };
+          };
+        }
+      );
+      description = "dhcp reservations for lan hosts";
+    };
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = !config.networking.nftables.enable && config.networking.firewall.backend == "iptables";
+        message = "the router forwarding filter requires the iptables firewall.";
+      }
+      {
+        assertion = config.networking.firewall.enable;
+        message = "the router requires the firewall to be enabled.";
+      }
+    ];
     networking.networkmanager.enable = lib.mkForce false;
     systemd.network.enable = true;
     networking.useNetworkd = true;
@@ -98,12 +131,38 @@ in
       enable = true;
       externalInterface = cfg.wan.interface.name;
       internalInterfaces = [ cfg.lan.interface.name ];
+      forwardPorts = lib.mapAttrsToList (_: forward: {
+        proto = "tcp";
+        sourcePort = forward.port;
+        destination = "${forward.address}:${toString forward.port}";
+      }) cfg.forwards;
+      extraCommands =
+        let
+          wan = lib.escapeShellArg cfg.wan.interface.name;
+          lan = lib.escapeShellArg cfg.lan.interface.name;
+          allowed = lib.attrValues cfg.forwards;
+        in
+        ''
+          iptables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} -j DROP
+          ${lib.concatMapStringsSep "\n" (forward: ''
+            iptables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} -p tcp \
+              -d ${lib.escapeShellArg forward.address} --dport ${toString forward.port} \
+              -m conntrack --ctstate DNAT -j ACCEPT
+          '') allowed}
+          iptables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} \
+            -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+          ip6tables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} -j DROP
+          ip6tables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} \
+            -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+        '';
     };
 
     services.dnsmasq = {
       enable = true;
       settings = {
         server = cfg.servers;
+        dhcp-host = lib.mapAttrsToList (_: host: "${host.macAddress},${host.address},24h") cfg.reservations;
         domain-needed = true;
         no-hosts = true;
 

@@ -8,7 +8,6 @@
 let
   cfg = config.lumine.services.api;
   hostname = config.lumine.system.hostname;
-  caddyCfg = config.lumine.network.caddy;
 in
 {
   options.lumine.services.api = {
@@ -48,12 +47,6 @@ in
         ExecStart = lib.getExe pkgs.lumine.api-lumine;
         Restart = "always";
       };
-    };
-
-    services.caddy = lib.mkIf caddyCfg.enable {
-      virtualHosts."https://${cfg.domain}".extraConfig = ''
-        reverse_proxy 127.0.0.1:${toString cfg.port}
-      '';
     };
   };
 }
