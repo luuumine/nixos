@@ -23,7 +23,7 @@ in
   lumine = {
     initrd-ssh = {
       enable = true;
-      port = 49152;
+      port = host.tcpForwards.initrd-ssh;
       networkDrivers = [ "r8169" ];
     };
 

@@ -36,6 +36,7 @@ in
             forgejo = 3146;
             monero = 18080;
             minecraft = 25565;
+            initrd-ssh = 49152;
           };
           services = {
             ai = {
