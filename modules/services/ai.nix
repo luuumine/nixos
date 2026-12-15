@@ -69,7 +69,7 @@ in
     cpuMoeLayers = lib.mkOption {
       type = lib.types.nullOr lib.types.int;
       default = null;
-      description = "number of moe layers to keep on cpu (--n-cpu-moe)";
+      description = "number of MoE layers to keep on CPU (--n-cpu-moe)";
     };
 
     overrideTensor = lib.mkOption {

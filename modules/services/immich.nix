@@ -32,7 +32,7 @@ in
     gpu = lib.mkOption {
       type = lib.types.nullOr types.gpu;
       default = null;
-      description = "gpu submodule for machine learning and transcoding";
+      description = "gpu submodule for ML and transcoding";
     };
   };
 
