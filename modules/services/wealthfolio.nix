@@ -8,7 +8,6 @@
 let
   cfg = config.lumine.services.wealthfolio;
   hostname = config.lumine.system.hostname;
-  caddyCfg = config.lumine.network.caddy;
 
   vpnDomain = "vpn.luuumine.com";
 in
@@ -37,15 +36,6 @@ in
       authRequired = false;
 
       corsAllowOrigins = "http://wealthfolio, http://wealthfolio.${vpnDomain}";
-    };
-
-    services.caddy.virtualHosts = lib.mkIf caddyCfg.enable {
-      "http://wealthfolio.${vpnDomain}, http://wealthfolio" = {
-        extraConfig = ''
-          bind tailscale/wealthfolio
-          reverse_proxy 127.0.0.1:${toString cfg.port}
-        '';
-      };
     };
   };
 }

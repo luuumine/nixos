@@ -7,7 +7,6 @@
 
 let
   cfg = config.lumine.services.ai;
-  caddyCfg = config.lumine.network.caddy;
   types = import ../types { inherit lib; };
 in
 {
@@ -135,15 +134,6 @@ in
         ENABLE_WEB_SEARCH = "false";
         ENABLE_COMMUNITY_SHARING = "false";
         OFFLINE_MODE = "true";
-      };
-    };
-
-    services.caddy = lib.mkIf caddyCfg.enable {
-      virtualHosts."http://ai.vpn.luuumine.com, http://ai" = {
-        extraConfig = ''
-          bind tailscale/ai
-          reverse_proxy 127.0.0.1:${toString cfg.webuiPort}
-        '';
       };
     };
   };

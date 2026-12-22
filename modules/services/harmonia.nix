@@ -7,7 +7,6 @@
 let
   cfg = config.lumine.services.harmonia;
   hostname = config.lumine.system.hostname;
-  caddyCfg = config.lumine.network.caddy;
 in
 {
   options.lumine.services.harmonia = {
@@ -35,12 +34,6 @@ in
       enable = true;
       signKeyPaths = [ config.age.secrets.harmonia.path ];
       settings.bind = "127.0.0.1:${toString cfg.port}";
-    };
-
-    services.caddy = lib.mkIf caddyCfg.enable {
-      virtualHosts."https://${cfg.domain}".extraConfig = ''
-        reverse_proxy 127.0.0.1:${toString cfg.port}
-      '';
     };
   };
 }

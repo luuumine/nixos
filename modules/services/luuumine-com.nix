@@ -7,10 +7,20 @@
 let
   cfg = config.lumine.services.luuumine-com;
   caddyCfg = config.lumine.network.caddy;
+  site =
+    if caddyCfg.backend.enable then
+      "http://${cfg.domain}:${toString caddyCfg.backend.port}"
+    else
+      "https://${cfg.domain}";
 in
 {
   options.lumine.services.luuumine-com = {
     enable = lib.mkEnableOption "luuumine.com website hosting";
+    domain = lib.mkOption {
+      type = lib.types.str;
+      default = "luuumine.com";
+      description = "domain for the website";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -21,7 +31,7 @@ in
       }
     ];
 
-    services.caddy.virtualHosts."luuumine.com, www.luuumine.com".extraConfig = ''
+    services.caddy.virtualHosts.${site}.extraConfig = ''
       root * ${pkgs.lumine.luuumine-com}
       try_files {path} {path}/ {path}.html
       file_server
@@ -35,5 +45,6 @@ in
         respond "{err.status_code} {err.status_text}"
       }
     '';
+
   };
 }

@@ -11,11 +11,14 @@ let
       "forgejo-runner-token.age"
       "forgejo-signing-key.age"
       "harmonia.age"
-      "headplane_cookie.age"
       "killer-game.env.age"
       "mullvad.age"
       "vaultwarden.age"
       "wealthfolio-key.age"
+    ];
+    luminet = [
+      "caddy.age"
+      "headplane_cookie.age"
     ];
   };
 

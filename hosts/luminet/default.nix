@@ -1,0 +1,100 @@
+{ lib, ... }:
+
+let
+  fleet = import ../fleet.nix { inherit lib; };
+in
+{
+  imports = [
+    ./hardware.nix
+    ./disko.nix
+    ./caddy.nix
+  ];
+
+  lumine = {
+    initrd-ssh = {
+      enable = true;
+      port = 49152;
+      networkDrivers = [
+        "r8169"
+        "igc"
+      ];
+    };
+
+    user.name = "lumine";
+    system = {
+      enable = true;
+      hostname = "luminet";
+      gpus = {
+        intel-igpu = {
+          brand = "intel";
+          path = "/dev/dri/by-path/pci-0000:00:02.0-render";
+        };
+      };
+    };
+
+    nix.enable = true;
+
+    network = {
+      router = {
+        enable = true;
+        reservations =
+          lib.mapAttrs
+            (_: host: {
+              inherit (host) address macAddress;
+            })
+            (
+              lib.getAttrs [
+                "luminadel"
+                "luminix"
+                "pixel9a"
+                "wr3000h"
+              ] fleet
+            );
+        forwards = lib.mapAttrs (_: port: {
+          address = fleet.luminadel.address;
+          inherit port;
+        }) fleet.luminadel.tcpForwards;
+
+        wan.interface = {
+          # I225-V, uses igc
+          name = "wan";
+          MACAddress = "a0:1e:0b:13:b5:bc";
+        };
+        lan = {
+          interface = {
+            # RTL8125, uses r8169
+            name = "lan";
+            MACAddress = "a0:1e:0b:13:b5:bd";
+          };
+          ip = fleet.luminet.address;
+          prefixLength = 24;
+          dhcpStart = "10.67.0.100";
+          dhcpEnd = "10.67.0.200";
+        };
+        servers = [
+          "1.1.1.1"
+          "/vpn.luuumine.com/100.100.100.100"
+        ];
+      };
+      headscale = {
+        enable = true;
+        port = fleet.luminet.services.headscale.port;
+      };
+      ssh.enable = true;
+      tailscale.enable = true;
+    };
+
+    shell.enable = true;
+    starship = {
+      enable = true;
+      theme = {
+        username = "bold cyan";
+        symbol = "bold yellow";
+        hostname = "bold cyan";
+        directory = "bold blue";
+      };
+    };
+    git.enable = true;
+    nvim.enable = true;
+  };
+}

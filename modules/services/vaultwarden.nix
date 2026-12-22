@@ -8,7 +8,6 @@
 let
   cfg = config.lumine.services.vaultwarden;
   hostname = config.lumine.system.hostname;
-  caddyCfg = config.lumine.network.caddy;
 in
 {
   options.lumine.services.vaultwarden = {
@@ -58,12 +57,6 @@ in
         ROCKET_ADDRESS = "127.0.0.1";
         ROCKET_PORT = cfg.port;
       };
-    };
-
-    services.caddy = lib.mkIf caddyCfg.enable {
-      virtualHosts."https://${cfg.domain}".extraConfig = ''
-        reverse_proxy 127.0.0.1:${toString cfg.port}
-      '';
     };
   };
 }

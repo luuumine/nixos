@@ -1,23 +1,29 @@
-{ config, ... }:
+{ config, lib, ... }:
 
 let
   gpus = config.lumine.system.gpus;
+  fleet = import ../fleet.nix { inherit lib; };
+  host = fleet.luminadel;
+  services = host.services;
 in
 {
   imports = [
     ./hardware.nix
     ./filesystem.nix
     ./backups.nix
+    ./caddy.nix
   ];
 
   users.users.lumine.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOSF50b9uHqWXQgWC7T5dg2VMBYqI4T4I6VnEkm2R5aX"
   ];
 
+  networking.firewall.allowedTCPPorts = [ host.tcpForwards.forgejo ];
+
   lumine = {
     initrd-ssh = {
       enable = true;
-      port = 49152;
+      port = host.tcpForwards.initrd-ssh;
       networkDrivers = [ "r8169" ];
     };
 
@@ -43,15 +49,6 @@ in
 
     network = {
       ssh.enable = true;
-      caddy.enable = true;
-      headscale = {
-        enable = true;
-        port = 8080;
-        headplane = {
-          enable = true;
-          port = 8081;
-        };
-      };
       tailscale = {
         enable = true;
         exitNode = true;
@@ -67,13 +64,20 @@ in
     };
 
     services = {
-      api.enable = true;
+      api = {
+        enable = true;
+        inherit (services.api) domain port;
+      };
 
-      harmonia.enable = true;
+      harmonia = {
+        enable = true;
+        inherit (services.cache) domain port;
+      };
 
       monero = {
         node = {
           enable = true;
+          p2pPort = host.tcpForwards.monero;
           rpc.address = "0.0.0.0";
         };
         xmrig = {
@@ -88,12 +92,19 @@ in
         };
       };
 
-      delhommais-com.enable = true;
-      luuumine-com.enable = true;
+      delhommais-com = {
+        enable = true;
+        inherit (services.delhommais-com) domain;
+      };
+      luuumine-com = {
+        enable = true;
+        inherit (services.luuumine-com) domain;
+      };
 
       minecraft = {
         enable = true;
         serverProperties = {
+          "server-port" = host.tcpForwards.minecraft;
           difficulty = "hard";
           "level-seed" = "19104373647";
           "max-players" = 428;
@@ -112,21 +123,43 @@ in
       jellyfin = {
         enable = true;
         gpu = gpus.intel-igpu;
+        inherit (services.jellyfin) domain;
+        watchDomain = services.watch.domain;
       };
-      automation.enable = true;
+      automation = {
+        enable = true;
+        ports = {
+          sonarr = services.sonarr.port;
+          radarr = services.radarr.port;
+          prowlarr = services.prowlarr.port;
+          flaresolverr = services.flaresolverr.port;
+          requests = services.requests.port;
+          torrent = services.torrent.port;
+        };
+      };
       immich = {
         enable = true;
+        inherit (services.photos) domain port;
         gpu = gpus.intel-igpu;
       };
       git = {
         enable = true;
         runners = true;
+        inherit (services.git) domain port;
+        sshPort = host.tcpForwards.forgejo;
       };
-      vaultwarden.enable = true;
-      wealthfolio.enable = true;
+      vaultwarden = {
+        enable = true;
+        inherit (services.vault) domain port;
+      };
+      wealthfolio = {
+        enable = true;
+        inherit (services.wealthfolio) port;
+      };
 
       ai = {
         enable = true;
+        webuiPort = services.ai.port;
         gpu = gpus.rtx3060;
         model = "/models/unsloth/Qwen4-35B-A3B/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf";
         mmproj = "/models/unsloth/Qwen4-35B-A3B/mmproj-F16.gguf";
@@ -157,11 +190,13 @@ in
 
       killer-game = {
         enable = true;
+        inherit (services.killer) domain port;
         language = "fr";
       };
 
       opengym = {
         enable = true;
+        inherit (services.gym) domain port;
         coach.enable = false;
         adminUids = [ "ncu_COkUqUmHzNje" ];
       };
@@ -180,5 +215,4 @@ in
     git.enable = true;
     nvim.enable = true;
   };
-
 }

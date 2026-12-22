@@ -12,6 +12,12 @@ in
   options.lumine.services.monero.node = {
     enable = lib.mkEnableOption "monero full node";
 
+    p2pPort = lib.mkOption {
+      type = lib.types.port;
+      default = 18080;
+      description = "port used for monero peer-to-peer connections";
+    };
+
     prune = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -72,7 +78,7 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ pkgs.monero-cli ];
 
-    networking.firewall.allowedTCPPorts = [ 18080 ];
+    networking.firewall.allowedTCPPorts = [ cfg.p2pPort ];
 
     services.monero = {
       enable = true;
@@ -96,8 +102,9 @@ in
       };
 
       # The daemon strictly requires this flag when binding RPC to a non-localhost IP
-      extraConfig = lib.optionalString (cfg.rpc.address != "127.0.0.1") ''
-        confirm-external-bind=1
+      extraConfig = ''
+        p2p-bind-port=${toString cfg.p2pPort}
+        ${lib.optionalString (cfg.rpc.address != "127.0.0.1") "confirm-external-bind=1"}
       '';
     };
   };
