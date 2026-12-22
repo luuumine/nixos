@@ -17,6 +17,7 @@ in
       home.packages = [
         (pkgs.prismlauncher.override {
           jdks = [
+            pkgs.temurin-bin-8
             pkgs.temurin-bin-25
           ];
         })
