@@ -10,10 +10,11 @@ i try to keep this structured "enough" so that i understand what's going on.
 
 ```text
 hosts
-├── luminix     [my main desktop]
-├── luminadel   [my server]
-├── luminode    [my backup server]
-├── luminout    [my laptop]
+├── luminadel   [server]
+├── luminet     [router]
+├── luminix     [main desktop]
+├── luminode    [backup server]
+├── luminout    [laptop]
 └── luminova    [config for vms and such]
 ```
 
