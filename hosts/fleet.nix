@@ -10,10 +10,17 @@ in
       hosts = {
         luminet = {
           address = "10.67.0.1";
-          services.headscale = {
-            domain = "headscale.luuumine.com";
-            port = 8080;
-            public = true;
+          services = {
+            headscale = {
+              domain = "headscale.luuumine.com";
+              port = 8080;
+              public = true;
+            };
+            gatus = {
+              domain = "status.luuumine.com";
+              port = 8081;
+              public = true;
+            };
           };
         };
         wr3000h = {

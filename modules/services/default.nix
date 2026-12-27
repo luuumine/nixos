@@ -20,6 +20,7 @@
     ./opengym.nix
     ./harmonia.nix
     ./monero
+    ./monitoring
 
     # https://github.com/NixOS/nixpkgs/pull/566279
     ./opengym-module.nix

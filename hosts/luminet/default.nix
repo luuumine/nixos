@@ -2,6 +2,7 @@
 
 let
   fleet = import ../fleet.nix { inherit lib; };
+  services = fleet.luminet.services;
 in
 {
   imports = [
@@ -78,7 +79,7 @@ in
       };
       headscale = {
         enable = true;
-        port = fleet.luminet.services.headscale.port;
+        port = services.headscale.port;
       };
       ssh.enable = true;
       tailscale.enable = true;
@@ -96,5 +97,15 @@ in
     };
     git.enable = true;
     nvim.enable = true;
+
+    services.gatus = {
+      enable = true;
+      inherit (services.gatus) domain port;
+      pingTargets = [
+        "luminet.vpn.luuumine.com"
+        "luminadel.vpn.luuumine.com"
+        "luminode.vpn.luuumine.com"
+      ];
+    };
   };
 }
