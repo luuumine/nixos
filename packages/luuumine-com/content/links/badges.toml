@@ -93,6 +93,11 @@ title = "mohamedation"
 url = "https://mohamedation.com"
 image = "https://mohamedation.com/88x31/mohamedation.gif"
 
+[[people]]
+title = "wateir"
+url = "https://wateir.fr"
+image = "https://wateir.fr/buttons/wateir.png"
+
 [[other]]
 title = "Linux"
 url = "https://www.kernel.org/"
