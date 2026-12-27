@@ -124,7 +124,6 @@ in
         enable = true;
         gpu = gpus.intel-igpu;
         inherit (services.jellyfin) domain;
-        watchDomain = services.watch.domain;
       };
       automation = {
         enable = true;

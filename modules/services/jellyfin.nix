@@ -6,14 +6,8 @@
 }:
 let
   cfg = config.lumine.services.jellyfin;
-  caddyCfg = config.lumine.network.caddy;
   userName = config.lumine.user.name;
   types = import ../types { inherit lib; };
-  watchSite =
-    if caddyCfg.backend.enable then
-      "http://${cfg.watchDomain}:${toString caddyCfg.backend.port}"
-    else
-      "https://${cfg.watchDomain}";
 in
 {
   options.lumine.services.jellyfin = {
@@ -22,11 +16,6 @@ in
       type = lib.types.str;
       default = "jellyfin.vpn.luuumine.com";
       description = "private domain for the jellyfin server";
-    };
-    watchDomain = lib.mkOption {
-      type = lib.types.str;
-      default = "watch.luuumine.com";
-      description = "public domain redirecting to jellyfin";
     };
     gpu = lib.mkOption {
       type = lib.types.nullOr types.gpu;
@@ -99,9 +88,5 @@ in
     systemd.tmpfiles.rules = [
       "d /media 0775 media media - -"
     ];
-
-    services.caddy.virtualHosts.${watchSite}.extraConfig = lib.mkIf caddyCfg.enable ''
-      redir http://${cfg.domain}{uri}
-    '';
   };
 }

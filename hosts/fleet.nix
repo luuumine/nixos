@@ -119,10 +119,6 @@ in
               port = 8222;
               public = true;
             };
-            watch = {
-              domain = "watch.luuumine.com";
-              public = true;
-            };
             wealthfolio = {
               domain = "wealthfolio.vpn.luuumine.com";
               port = 8088;
