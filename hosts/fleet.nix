@@ -85,11 +85,6 @@ in
               domain = "jellyfin.vpn.luuumine.com";
               port = 8096;
             };
-            killer = {
-              domain = "killer.luuumine.com";
-              port = 4321;
-              public = true;
-            };
             luuumine-com = {
               domain = "luuumine.com";
               public = true;
