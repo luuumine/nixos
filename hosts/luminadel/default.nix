@@ -187,12 +187,6 @@ in
         };
       };
 
-      killer-game = {
-        enable = true;
-        inherit (services.killer) domain port;
-        language = "fr";
-      };
-
       opengym = {
         enable = true;
         inherit (services.gym) domain port;
