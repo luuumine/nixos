@@ -41,7 +41,6 @@ in
       ];
       default = "postgres";
     };
-    enableBackups = lib.mkEnableOption "automated database and repo dumps";
   };
 
   config = lib.mkIf cfg.enable {
@@ -66,12 +65,6 @@ in
 
       database.type = cfg.dbType;
       database.createDatabase = true;
-
-      dump = {
-        enable = cfg.enableBackups;
-        backupDir = "/backups/forgejo";
-        type = "tar.xz";
-      };
 
       settings = {
         server = {

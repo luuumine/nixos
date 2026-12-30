@@ -18,7 +18,7 @@ let
       # nix run nixpkgs\#go -- list -m github.com/tailscale/caddy-tailscale@main
       "github.com/tailscale/caddy-tailscale@v0.0.0-20261209051128-6aee672bb174"
     ];
-    hash = "sha256-CkqPsxyzafrzRPXmR8XCUYxo/I6uTIUpeg6lw8Vh4vo=";
+    hash = "sha256-4gaGIJk4+G/kD6zqKEVT6lQmSzb7epwi0X2hMqiDhyw=";
   };
 in
 {
