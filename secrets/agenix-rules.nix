@@ -11,7 +11,6 @@ let
       "forgejo-runner-token.age"
       "forgejo-signing-key.age"
       "harmonia.age"
-      "killer-game.env.age"
       "mullvad.age"
       "vaultwarden.age"
       "wealthfolio-key.age"

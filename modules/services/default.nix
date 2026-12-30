@@ -8,8 +8,6 @@
 
     ./minecraft.nix
 
-    ./killer-game.nix
-
     ./jellyfin.nix
     ./automation.nix
     ./immich.nix
