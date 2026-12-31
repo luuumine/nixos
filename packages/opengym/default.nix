@@ -8,7 +8,7 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "opengym";
-  version = "1.4.5";
+  version = "1.4.7";
 
   __structuredAttrs = true;
 
@@ -16,11 +16,11 @@ buildNpmPackage (finalAttrs: {
     owner = "DuarteSantos8";
     repo = "openGym";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-YkuPELGnAfjmC/CK7SR/c2OhyP+VdLgK/O2qmDKn/Sw=";
+    hash = "sha256-sIBX5EvNvOF2hLbLYQrIOESWTvAAyPcBbj8LQ9xMQP0=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/api";
-  npmDepsHash = "sha256-qjLSyj/CV0nSgiNLx6EzXyXEWuAmP3hwe5enfgO+pjM=";
+  npmDepsHash = "sha256-cm+QqoRCPn5zbRZ03ROj1vMASSW4+paC6bEsnbfYWIE=";
 
   nativeBuildInputs = [ makeWrapper ];
 

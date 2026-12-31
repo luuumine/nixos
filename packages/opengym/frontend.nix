@@ -12,7 +12,7 @@ buildNpmPackage {
   inherit version src;
 
   sourceRoot = "${src.name}/frontend";
-  npmDepsHash = "sha256-P2gpYiwVSEVkVzYxf1l5OfYxrj/w+muJh5itfvkwLgg=";
+  npmDepsHash = "sha256-wcNuMPEOTnYj4ALVWl9YT+8UXnha8p8lHDTAKIuiiDQ=";
 
   makeCacheWritable = true;
 
