@@ -65,8 +65,6 @@ in
         pkgs.age
       ];
       extraUserApps = [
-        pkgs.libresprite
-        pkgs.mangohud
         pkgs.olympus
         pkgs.melonds
       ];
