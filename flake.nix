@@ -1,32 +1,14 @@
 {
   description = "Lumine's NixOS config";
 
-  inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    agenix = {
-      url = "github:ryantm/agenix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    disko = {
-      url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-
+  # dependencies are pinned in .tack/pins.toml: `tack look` previews upstream
+  # drift, `tack update` refreshes .tack/pins.lock.json, `tack undo` rolls back
   outputs =
-    {
-      self,
-      nixpkgs,
-      home-manager,
-      agenix,
-      disko,
-      ...
-    }@inputs:
+    { self, ... }@args:
     let
+      inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
+      inherit (inputs) nixpkgs home-manager agenix disko;
+
       system = "x86_64-linux";
 
       overlays.default = final: _: { lumine = import ./packages { pkgs = final; }; };

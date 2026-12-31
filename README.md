@@ -18,6 +18,10 @@ hosts
 └── luminova    [config for vms and such]
 ```
 
+## deps
+
+pinned with [tack](https://docs.manic.systems/tack/) in `.tack/pins.toml`.
+
 ## thanks
 
 - [Vimjoyer](https://www.youtube.com/@vimjoyer), for introducing me to nix

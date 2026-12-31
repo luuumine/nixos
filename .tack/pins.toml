@@ -1,0 +1,29 @@
+# tack pins
+# nix reads pins.lock.json
+# this file drives tack update
+# docs: https://docs.manic.systems/tack/
+
+[shorturls]
+# gh = "github:{path}"
+
+# every input named nixpkgs, at any depth, follows the top-level nixpkgs pin
+[all_follow]
+nixpkgs = "nixpkgs"
+
+# let downstream tack projects override these pins via tackOverrides
+[tack]
+recomposable = true
+
+[inputs]
+
+[inputs.nixpkgs]
+url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+
+[inputs.home-manager]
+url = "github:nix-community/home-manager"
+
+[inputs.agenix]
+url = "github:ryantm/agenix"
+
+[inputs.disko]
+url = "github:nix-community/disko"
