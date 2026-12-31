@@ -13,8 +13,7 @@ in
   options.lumine.shell.enable = lib.mkEnableOption "shell";
 
   config = lib.mkIf cfg.enable {
-    programs.zsh.enable = true;
-    users.defaultUserShell = pkgs.zsh;
+    users.defaultUserShell = pkgs.bashInteractive;
 
     home-manager.users.${userName} =
       { config, ... }:
@@ -22,7 +21,7 @@ in
         programs.btop.enable = true;
         programs.fzf = {
           enable = true;
-          enableZshIntegration = true;
+          enableBashIntegration = true;
         };
 
         programs.eza = {
@@ -34,23 +33,17 @@ in
           ];
         };
 
-        programs.zsh = {
+        programs.bash = {
           enable = true;
 
           # History settings
-          history = {
-            size = 10000;
-            path = "${config.xdg.dataHome}/zsh/history";
-            extended = true;
-            share = true;
-            findNoDups = true;
-            ignoreAllDups = true;
-            ignoreSpace = true;
-          };
-
-          # Plugins
-          autosuggestion.enable = true;
-          syntaxHighlighting.enable = true;
+          historySize = 10000;
+          historyFile = "${config.xdg.dataHome}/bash/history";
+          historyControl = [
+            "ignoredups"
+            "ignorespace"
+            "erasedups"
+          ];
 
           # Aliases
           shellAliases = {
@@ -68,29 +61,17 @@ in
             nd = "nix develop";
           };
 
-          initContent = ''
-            # Binds
-            bindkey '^[[1;5C' forward-word
-            bindkey '^[[1;5D' backward-word
-            bindkey '^H'      backward-kill-word
-            bindkey '^ '      autosuggest-accept
-
-            # Redirect nix develop to zsh
-            nix() {
-              if [[ $1 = "develop" ]]; then
-                shift
-                command nix develop "$@" -c zsh
-              else
-                command nix "$@"
-              fi
-            }
+          initExtra = ''
+            bind '"\e[1;5C": forward-word'
+            bind '"\e[1;5D": backward-word'
+            bind '"\C-h": backward-kill-word'
           '';
         };
 
         programs.direnv = {
           enable = true;
           nix-direnv.enable = true;
-          enableZshIntegration = true;
+          enableBashIntegration = true;
           silent = true;
         };
       };
