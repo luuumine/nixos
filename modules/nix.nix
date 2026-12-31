@@ -43,6 +43,10 @@ in
       cleanup = "sudo nix-collect-garbage -d && sudo nix-store --optimise";
     };
 
+    environment.systemPackages = [
+      pkgs.tack
+    ];
+
     home-manager.users.${userName} = {
       home.packages = [
         pkgs.nixd
