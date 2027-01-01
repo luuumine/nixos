@@ -78,6 +78,7 @@ in
     security.sudo.wheelNeedsPassword = true;
 
     networking.networkmanager.enable = lib.mkDefault true;
+    networking.enableIPv6 = false;
 
     hardware.graphics.enable = cfg.gpus != { };
 

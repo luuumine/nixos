@@ -151,10 +151,6 @@ in
           '') allowed}
           iptables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} \
             -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-
-          ip6tables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} -j DROP
-          ip6tables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} \
-            -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
         '';
     };
 
