@@ -7,7 +7,7 @@ template = "about.html"
 subtitle = "more info about me"
 +++
 
-im a 23y/o data scientist and i like to understand how things work and coding
+im a 24y/o data scientist and i like to understand how things work and coding
 and computers and the internet.
 
 this is my small website where i post random things i care about, whether it be
