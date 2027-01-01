@@ -27,3 +27,6 @@ url = "github:ryantm/agenix"
 
 [inputs.disko]
 url = "github:nix-community/disko"
+
+[inputs.nib]
+url = "github:manic-systems/nib"

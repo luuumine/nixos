@@ -1,0 +1,5 @@
+#:schema https://raw.githubusercontent.com/manic-systems/nib/main/nib.schema.json
+
+[lint]
+# not a real issue
+ignore = ["manual-inherit-from"]

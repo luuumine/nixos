@@ -3,6 +3,7 @@
     "agenix": "github:ryantm/agenix",
     "disko": "github:nix-community/disko",
     "home-manager": "github:nix-community/home-manager",
+    "nib": "github:manic-systems/nib",
     "nixpkgs": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
   },
   "agenix": {
@@ -30,6 +31,15 @@
     "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
     "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
     "lastModified": 1798625128,
+    "public": true
+  },
+  "nib": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "nib",
+    "rev": "9e4f31f8917da2fe43bf31132a72e3a7e87209e2",
+    "narHash": "sha256-ikLIJOPq+JiQeknJTTg9cKxo+bqK8Timip5tPhc9jdQ=",
+    "lastModified": 1798722188,
     "public": true
   },
   "nixpkgs": {

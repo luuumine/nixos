@@ -30,6 +30,19 @@ jobs:
           PACKAGES=$(nix eval .#packages.x86_64-linux --apply builtins.attrNames --json)
           echo "packages=$PACKAGES" >> "$FORGEJO_OUTPUT"
 
+  lint:
+    name: lint nix
+    runs-on: native
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v5
+      - name: nib check
+        run: nix develop .#lint --command nib check .
+      - name: deadnix
+        run: nix develop .#lint --command deadnix --fail .
+      - name: format check
+        run: nix fmt -- --fail-on-change
+
   build-packages:
     name: build package
     runs-on: native
@@ -66,6 +79,7 @@ jobs:
     needs:
       - build-hosts
       - build-packages
+      - lint
     steps:
       - name: verify success
         run: echo "everything successfully built!"

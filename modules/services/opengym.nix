@@ -74,7 +74,9 @@ in
       {
         assertion =
           !caddyCfg.enable
-          || (config.services.opengym.basePath == "/" && config.services.opengym.exerciseMediaPackage != null);
+          || (
+            config.services.opengym.basePath == "/" && config.services.opengym.exerciseMediaPackage != null
+          );
         message = "The openGym Caddy route requires the root path and an exercise media package.";
       }
     ];

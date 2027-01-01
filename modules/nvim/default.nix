@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 
@@ -35,7 +36,7 @@ in
         gnumake
         tree-sitter
 
-        nixd
+        inputs.nib.packages.${pkgs.stdenv.hostPlatform.system}.default
         nixfmt
         lua-language-server
         stylua

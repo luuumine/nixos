@@ -7,9 +7,15 @@
     { self, ... }@args:
     let
       inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
-      inherit (inputs) nixpkgs home-manager agenix disko;
+      inherit (inputs)
+        nixpkgs
+        home-manager
+        agenix
+        disko
+        ;
 
       system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
 
       overlays.default = final: _: { lumine = import ./packages { pkgs = final; }; };
 
@@ -46,8 +52,15 @@
         luminet = mkHost "luminet";
       };
 
-      packages.${system} = import ./packages {
-        pkgs = nixpkgs.legacyPackages.${system};
+      packages.${system} = import ./packages { inherit pkgs; };
+
+      formatter.${system} = pkgs.nixfmt-tree;
+
+      devShells.${system}.lint = pkgs.mkShell {
+        packages = [
+          inputs.nib.packages.${system}.default
+          pkgs.deadnix
+        ];
       };
     };
 }
