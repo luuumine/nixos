@@ -83,6 +83,12 @@ in
         assertion = config.networking.firewall.enable;
         message = "the router requires the firewall to be enabled.";
       }
+      {
+        assertion = builtins.all (
+          vlan: builtins.all (target: lib.hasAttr target cfg.vlans) vlan.firewall.allowVlans
+        ) (lib.attrValues cfg.vlans);
+        message = "vlans.<name>.firewall.allowVlans may only name existing vlans.";
+      }
     ];
     networking.networkmanager.enable = lib.mkForce false;
     systemd.network.enable = true;
@@ -144,8 +150,62 @@ in
           wan = lib.escapeShellArg cfg.wan.interface.name;
           lan = lib.escapeShellArg cfg.lan.interface.name;
           allowed = lib.attrValues cfg.forwards;
+          # inserted at pos 1 in reverse-order
+          insert =
+            rules: lib.concatMapStringsSep "\n" (rule: "iptables -w -I nixos-filter-forward 1 ${rule}") rules;
+          pairRules =
+            { from, to }:
+            let
+              fi = lib.escapeShellArg from;
+              ti = lib.escapeShellArg to;
+            in
+            if builtins.elem to cfg.vlans.${from}.firewall.allowVlans then
+              [ "-i ${fi} -o ${ti} -j ACCEPT" ]
+            else
+              [
+                "-i ${fi} -o ${ti} -j DROP"
+                "-i ${fi} -o ${ti} -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT"
+              ];
+          pairs = lib.filter (pair: pair.from != pair.to) (
+            lib.flatten (
+              lib.mapAttrsToList (from: _: lib.map (to: { inherit from to; }) (lib.attrNames cfg.vlans)) cfg.vlans
+            )
+          );
         in
         ''
+          # pair rules
+          ${insert (lib.flatten (map pairRules pairs))}
+
+          # vlan -> wan
+          ${insert (
+            lib.flatten (
+              lib.mapAttrsToList (
+                name: vlan:
+                lib.optionals (!vlan.firewall.wan) [
+                  "-i ${lib.escapeShellArg name} -o ${wan} -j DROP"
+                ]
+              ) cfg.vlans
+            )
+          )}
+
+
+          # wan -> vlan return
+          ${insert (
+            lib.flatten (
+              lib.mapAttrsToList (
+                name: _:
+                let
+                  vi = lib.escapeShellArg name;
+                in
+                [
+                  "-i ${wan} -o ${vi} -j DROP"
+                  "-i ${wan} -o ${vi} -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT"
+                ]
+              ) cfg.vlans
+            )
+          )}
+
+          # rules for regular lan
           iptables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} -j DROP
           ${lib.concatMapStringsSep "\n" (forward: ''
             iptables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} -p tcp \

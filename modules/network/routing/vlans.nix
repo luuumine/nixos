@@ -35,6 +35,18 @@ in
               description = "the last address of the vlan's dhcp pool";
             };
           };
+          firewall = {
+            wan = lib.mkOption {
+              type = lib.types.bool;
+              default = true;
+              description = "whether this vlan may reach the wan";
+            };
+            allowVlans = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              description = "vlans this vlan may initiate connections to";
+            };
+          };
         };
       }
     );

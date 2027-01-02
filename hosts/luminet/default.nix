@@ -73,29 +73,38 @@ in
           dhcpEnd = "10.67.0.200";
         };
         vlans = {
+          # l3 vlan policy. inter-vlan traffic is allowed as it's l2 and not router
           admin = {
             id = 10;
             ip = "10.67.10.1";
             dhcp.start = "10.67.10.100";
             dhcp.end = "10.67.10.200";
+            firewall.allowVlans = [
+              "trusted"
+              "iot"
+              "guests"
+            ];
           };
           trusted = {
             id = 30;
             ip = "10.67.30.1";
             dhcp.start = "10.67.30.100";
             dhcp.end = "10.67.30.200";
+            firewall.allowVlans = [ ];
           };
           iot = {
             id = 50;
             ip = "10.67.50.1";
             dhcp.start = "10.67.50.100";
             dhcp.end = "10.67.50.200";
+            firewall.allowVlans = [ ];
           };
           guests = {
             id = 100;
             ip = "10.67.100.1";
             dhcp.start = "10.67.100.100";
             dhcp.end = "10.67.100.200";
+            firewall.allowVlans = [ ];
           };
         };
         servers = [
