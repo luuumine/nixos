@@ -2,7 +2,7 @@
 
 let
   cfg = config.lumine.network.router;
-  types = import ../types { inherit lib; };
+  types = import ../../types { inherit lib; };
   forwardType = lib.types.submodule {
     options = {
       address = lib.mkOption { type = lib.types.str; };

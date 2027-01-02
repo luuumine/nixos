@@ -1,0 +1,7 @@
+{ ... }:
+
+{
+  imports = [
+    ./router.nix
+  ];
+}

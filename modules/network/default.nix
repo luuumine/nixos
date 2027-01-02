@@ -13,7 +13,7 @@ in
     ./headscale.nix
     ./tailscale.nix
     ./mullvad.nix
-    ./router.nix
+    ./routing
   ];
 
   _module.args = {
