@@ -72,6 +72,32 @@ in
           dhcpStart = "10.67.0.100";
           dhcpEnd = "10.67.0.200";
         };
+        vlans = {
+          admin = {
+            id = 10;
+            ip = "10.67.10.1";
+            dhcp.start = "10.67.10.100";
+            dhcp.end = "10.67.10.200";
+          };
+          trusted = {
+            id = 30;
+            ip = "10.67.30.1";
+            dhcp.start = "10.67.30.100";
+            dhcp.end = "10.67.30.200";
+          };
+          iot = {
+            id = 50;
+            ip = "10.67.50.1";
+            dhcp.start = "10.67.50.100";
+            dhcp.end = "10.67.50.200";
+          };
+          guests = {
+            id = 100;
+            ip = "10.67.100.1";
+            dhcp.start = "10.67.100.100";
+            dhcp.end = "10.67.100.200";
+          };
+        };
         servers = [
           "1.1.1.1"
           "/vpn.luuumine.com/100.100.100.100"

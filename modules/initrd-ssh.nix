@@ -29,7 +29,6 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    boot.kernelParams = [ "ip=::::${config.networking.hostName}::dhcp" ];
     boot.initrd = {
       systemd.network.enable = true;
 

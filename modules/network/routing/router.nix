@@ -88,16 +88,19 @@ in
     systemd.network.enable = true;
     networking.useNetworkd = true;
     networking.useDHCP = false;
+    systemd.network.wait-online.anyInterface = true;
 
     services.resolved.enable = false;
 
-    networking.firewall.interfaces."${cfg.lan.interface.name}" = {
-      allowedTCPPorts = [ 53 ];
-      allowedUDPPorts = [
-        53
-        67
-      ];
-    };
+    networking.firewall.interfaces =
+      lib.genAttrs ([ cfg.lan.interface.name ] ++ lib.attrNames cfg.vlans)
+        (_: {
+          allowedTCPPorts = [ 53 ];
+          allowedUDPPorts = [
+            53
+            67
+          ];
+        });
 
     systemd.network.links = {
       "10-${cfg.wan.interface.name}" = {
@@ -130,7 +133,7 @@ in
     networking.nat = {
       enable = true;
       externalInterface = cfg.wan.interface.name;
-      internalInterfaces = [ cfg.lan.interface.name ];
+      internalInterfaces = [ cfg.lan.interface.name ] ++ lib.attrNames cfg.vlans;
       forwardPorts = lib.mapAttrsToList (_: forward: {
         proto = "tcp";
         sourcePort = forward.port;
@@ -162,12 +165,21 @@ in
         domain-needed = true;
         no-hosts = true;
 
-        interface = cfg.lan.interface.name;
-        dhcp-range = [ "${cfg.lan.dhcpStart},${cfg.lan.dhcpEnd},24h" ];
+        interface = [ cfg.lan.interface.name ] ++ lib.attrNames cfg.vlans;
+        dhcp-range = [
+          "tag:${cfg.lan.interface.name},${cfg.lan.dhcpStart},${cfg.lan.dhcpEnd},24h"
+        ]
+        ++ lib.mapAttrsToList (name: vlan: "tag:${name},${vlan.dhcp.start},${vlan.dhcp.end},24h") cfg.vlans;
         dhcp-option = [
-          "option:router,${cfg.lan.ip}"
-          "option:dns-server,${cfg.lan.ip}"
-        ];
+          "tag:${cfg.lan.interface.name},option:router,${cfg.lan.ip}"
+          "tag:${cfg.lan.interface.name},option:dns-server,${cfg.lan.ip}"
+        ]
+        ++ lib.flatten (
+          lib.mapAttrsToList (name: vlan: [
+            "tag:${name},option:router,${vlan.ip}"
+            "tag:${name},option:dns-server,${vlan.ip}"
+          ]) cfg.vlans
+        );
         log-dhcp = true;
       };
     };
