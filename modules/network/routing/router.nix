@@ -7,6 +7,10 @@ let
     options = {
       address = lib.mkOption { type = lib.types.str; };
       port = lib.mkOption { type = lib.types.port; };
+      outbound = lib.mkOption {
+        type = lib.types.str;
+        description = "the interface the forwarded traffic is delivered on, usually the vlan of the destination host";
+      };
     };
   };
 in
@@ -57,7 +61,7 @@ in
     forwards = lib.mkOption {
       default = { };
       type = lib.types.attrsOf forwardType;
-      description = "tcp ports forwarded from the wan to lan hosts";
+      description = "tcp ports forwarded from the wan to internal hosts";
     };
     reservations = lib.mkOption {
       default = { };
@@ -66,10 +70,14 @@ in
           options = {
             address = lib.mkOption { type = lib.types.str; };
             macAddress = lib.mkOption { type = lib.types.str; };
+            vlan = lib.mkOption {
+              type = lib.types.str;
+              description = "the vlan interface the reservation applies to";
+            };
           };
         }
       );
-      description = "dhcp reservations for lan hosts";
+      description = "dhcp reservations for internal hosts";
     };
   };
 
@@ -88,6 +96,12 @@ in
           vlan: builtins.all (target: lib.hasAttr target cfg.vlans) vlan.firewall.allowVlans
         ) (lib.attrValues cfg.vlans);
         message = "vlans.<name>.firewall.allowVlans may only name existing vlans.";
+      }
+      {
+        assertion = builtins.all (
+          forward: forward.outbound == cfg.lan.interface.name || lib.hasAttr forward.outbound cfg.vlans
+        ) (lib.attrValues cfg.forwards);
+        message = "forwards.<name>.outbound must be the lan interface or an existing vlan.";
       }
     ];
     networking.networkmanager.enable = lib.mkForce false;
@@ -207,7 +221,8 @@ in
           # rules for regular lan
           iptables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} -j DROP
           ${lib.concatMapStringsSep "\n" (forward: ''
-            iptables -w -I nixos-filter-forward 1 -i ${wan} -o ${lan} -p tcp \
+            iptables -w -I nixos-filter-forward 1 -i ${wan} \
+              -o ${lib.escapeShellArg forward.outbound} -p tcp \
               -d ${lib.escapeShellArg forward.address} --dport ${toString forward.port} \
               -m conntrack --ctstate DNAT -j ACCEPT
           '') allowed}
@@ -220,7 +235,9 @@ in
       enable = true;
       settings = {
         server = cfg.servers;
-        dhcp-host = lib.mapAttrsToList (_: host: "${host.macAddress},${host.address},24h") cfg.reservations;
+        dhcp-host = lib.mapAttrsToList (
+          _: host: "${host.macAddress},tag:${host.vlan},${host.address},24h"
+        ) cfg.reservations;
         domain-needed = true;
         no-hosts = true;
 

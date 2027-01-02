@@ -41,7 +41,7 @@ in
         reservations =
           lib.mapAttrs
             (_: host: {
-              inherit (host) address macAddress;
+              inherit (host) address macAddress vlan;
             })
             (
               lib.getAttrs [
@@ -53,6 +53,7 @@ in
             );
         forwards = lib.mapAttrs (_: port: {
           address = fleet.luminadel.address;
+          outbound = fleet.luminadel.vlan;
           inherit port;
         }) fleet.luminadel.tcpForwards;
 
@@ -67,7 +68,8 @@ in
             name = "lan";
             MACAddress = "a0:1e:0b:13:b5:bd";
           };
-          ip = fleet.luminet.address;
+          # temporary
+          ip = "10.67.0.1";
           prefixLength = 24;
           dhcpStart = "10.67.0.100";
           dhcpEnd = "10.67.0.200";

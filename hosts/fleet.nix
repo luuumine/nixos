@@ -9,7 +9,8 @@ in
     {
       hosts = {
         luminet = {
-          address = "10.67.0.1";
+          address = "10.67.10.1";
+          vlan = "admin";
           services = {
             headscale = {
               domain = "headscale.luuumine.com";
@@ -24,19 +25,23 @@ in
           };
         };
         wr3000h = {
-          address = "10.67.0.10";
+          address = "10.67.10.10";
+          vlan = "admin";
           macAddress = "d4:0d:ab:9c:e7:79";
         };
         luminix = {
-          address = "10.67.0.30";
+          address = "10.67.10.30";
+          vlan = "admin";
           macAddress = "10:ff:e0:e3:d2:d1";
         };
         pixel9a = {
-          address = "10.67.0.31";
+          address = "10.67.10.31";
+          vlan = "admin";
           macAddress = "04:c8:b0:e2:12:17";
         };
         luminadel = {
-          address = "10.67.0.20";
+          address = "10.67.10.20";
+          vlan = "admin";
           macAddress = "34:5a:60:5e:2a:2f";
           proxyPort = 8090;
           tcpForwards = {
